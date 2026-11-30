@@ -47,6 +47,21 @@ const shots = (name: keyof typeof shotFiles): Gallery => ({
 
 export const projects: Project[] = [
   {
+    title: 'Own project: TBA',
+    studio: 'Personal project',
+    years: 'In development',
+    genre: 'Multiplayer casual action',
+    platforms: 'PC',
+    role: 'Developer',
+    gallery: shots('own-project'),
+    summary: 'A multiplayer casual action game, still unannounced.',
+    points: [
+      'Action gameplay in the spirit of Overcooked, Among Us and Moving Out.',
+      'Local play and online play hosted by one of the players.',
+    ],
+    stack: ['Client: Unity', 'Backend: .NET + Steamworks'],
+  },
+  {
     title: 'Invokers: Titan Legacy',
     studio: 'HitZone',
     years: '2022 – 2026',

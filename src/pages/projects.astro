@@ -39,7 +39,7 @@ const youtubeId = (url: string) => url.match(/(?:youtu\.be\/|[?&]v=)([\w-]{11})/
           <p class="sub">{p.genre} · {p.platforms} · {p.role}</p>
           <p class="summary">{p.summary}</p>
           <ul class="points">{p.points.map((x) => <li>{x}</li>)}</ul>
-          <p class="stack">{p.stack.join(', ')}</p>
+          {p.stack.length > 0 && <p class="stack">{p.stack.join(', ')}</p>}
           {/* the trailer and screenshots; on desktop the TV shows the one under the cursor */}
           {p.gallery && (
             <div

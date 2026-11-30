@@ -44,7 +44,8 @@ async function open(path, { viewport = DESKTOP, colorScheme = 'dark' } = {}) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(BASE + path, { waitUntil: 'load' });
-  await page.waitForFunction(() => document.querySelector('.tv-scene')?.dataset.signal === 'on', null, { timeout: 60_000 });
+  // "none" is a channel with no video (a project under NDA, or one with no trailer yet)
+  await page.waitForFunction(() => ['on', 'none'].includes(document.querySelector('.tv-scene')?.dataset.signal), null, { timeout: 60_000 });
   await page.waitForTimeout(500);
   return { page, context, errors };
 }
@@ -130,7 +131,8 @@ try {
       if (s.channel !== i + 1 || s.highlighted !== i + 1) off.push(`project ${i + 1}: channel ${s.channel}, highlighted ${s.highlighted}`);
     }
     check('projects desktop: scrolling tunes the TV and highlights the project', off.length === 0, off.join('; '));
-    await readProject(page, 0);
+    // project 0 is still unannounced (no trailer): the first with a video is the next one
+    await readProject(page, 1);
     const tabs = context.pages().length;
     await clickTv(page);
     check('projects desktop: a click on the TV opens the trailer', context.pages().length === tabs + 1);
