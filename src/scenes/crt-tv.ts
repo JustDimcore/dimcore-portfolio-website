@@ -40,6 +40,9 @@ export interface CrtTvOptions {
   /** Videos for the channels, played muted in a loop. Without them the TV shows snow;
    *  an empty string is a channel with nothing on it (snow, data-signal="none"). */
   videos?: string[];
+  /** A picture for each channel without a video (same indices); the channel shows it instead
+   *  of snow, data-signal="still". */
+  stills?: string[];
   /** Called when the TV switches to another channel (also for the first one). */
   onChannel?: (index: number) => void;
   /** Sound of the channel knob clicking into the next position. */
@@ -66,9 +69,9 @@ export interface CrtTv {
  * its screen plays the channel videos; a click on the TV switches to the next one through snow.
  * The picture's state goes to the container as data-signal: "on", "off" (snow while the video
  * loads or waits for a click), "lost" (the channel's video failed to load) or "none" (the channel
- * has no video at all).
+ * has no video at all) or "still" (no video, a picture instead).
  */
-export function mount(container: HTMLElement, { modelUrl, videos: videoUrls = [], onChannel, clickSound, onScreenClick }: CrtTvOptions): CrtTv {
+export function mount(container: HTMLElement, { modelUrl, videos: videoUrls = [], stills: stillUrls = [], onChannel, clickSound, onScreenClick }: CrtTvOptions): CrtTv {
   const canvas = container.querySelector('canvas');
   if (!canvas) throw new Error('crt-tv: container has no <canvas>');
   container.dataset.signal = 'off';
@@ -162,9 +165,10 @@ export function mount(container: HTMLElement, { modelUrl, videos: videoUrls = []
     screen?.setSignal(false);
     screen?.showChannel(index + 1);
     container.dataset.signal = 'off';
-    // a channel without a video stays on snow (projects under NDA)
+    // a channel without a video shows its picture, or stays on snow (projects under NDA)
     if (!videoUrls[index]) {
-      container.dataset.signal = 'none';
+      container.dataset.signal = stillUrls[index] ? 'still' : 'none';
+      if (stillUrls[index]) showImage(stillUrls[index]);
       return;
     }
 
@@ -237,7 +241,9 @@ export function mount(container: HTMLElement, { modelUrl, videos: videoUrls = []
     }
     return loading;
   }
-  function showImage(url: string | null) {
+  function showImage(requested: string | null) {
+    // taking a screenshot away on a channel that is itself a picture goes back to that picture
+    const url = requested ?? (container.dataset.signal === 'still' ? stillUrls[channel] : null);
     stillWanted = url;
     if (!screen) return;
     if (url) {

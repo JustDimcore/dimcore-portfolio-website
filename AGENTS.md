@@ -38,9 +38,9 @@ Say what you checked and what you couldn't (sound, touch, real phones).
   (verify checks it).
 - **The TV on Projects** (`TvScene` with `pageDriven="(min-width: 1025px)"`):
   - wide screens: the page picks the channel from the scroll position (`tv:select`), the TV reports
-    what's on (`tv:channel`), a click opens the trailer, there's no "next";
+    what's on (`tv:channel`), a click opens the trailer, there's no "next" (a project with no video but a screenshot shows its first screenshot on the TV instead of snow);
   - narrow screens: the TV is on its own like on the home page — a click switches, channels without
-    a video (projects under NDA) are left out, scrolling doesn't touch it, nothing is highlighted.
+    a video or a still (projects under NDA) are left out, scrolling doesn't touch it, nothing is highlighted.
   - Events speak project indices; `TvScene` maps them to its own channels through `kept`.
   - Galleries: on wide screens with a mouse, the screenshot under the cursor goes on the TV
     (`tv:image`) and a click opens `Lightbox`, flying out of the TV's screen (`tv:rect`). On phones

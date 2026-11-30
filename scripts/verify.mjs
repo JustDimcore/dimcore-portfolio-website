@@ -45,7 +45,7 @@ async function open(path, { viewport = DESKTOP, colorScheme = 'dark' } = {}) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(BASE + path, { waitUntil: 'load' });
   // "none" is a channel with no video (a project under NDA, or one with no trailer yet)
-  await page.waitForFunction(() => ['on', 'none'].includes(document.querySelector('.tv-scene')?.dataset.signal), null, { timeout: 60_000 });
+  await page.waitForFunction(() => ['on', 'none', 'still'].includes(document.querySelector('.tv-scene')?.dataset.signal), null, { timeout: 60_000 });
   await page.waitForTimeout(500);
   return { page, context, errors };
 }
@@ -155,8 +155,8 @@ try {
   // --- projects, phone: the TV is on its own, like on the home page ---------------------------
   {
     const { page, context } = await open('/projects', { viewport: PHONE });
-    const withVideo = await page.evaluate(() => JSON.parse(document.querySelector('[data-tv-scene]').dataset.channels).filter((c) => c.video).length);
-    check(`projects phone: only channels with a video (${withVideo})`, (await tvState(page)).total === withVideo);
+    const withVideo = await page.evaluate(() => JSON.parse(document.querySelector('[data-tv-scene]').dataset.channels).filter((c) => c.video || c.still).length);
+    check(`projects phone: only channels with something to show (${withVideo})`, (await tvState(page)).total === withVideo);
     const tabs = context.pages().length;
     await clickTv(page);
     const s = await tvState(page);

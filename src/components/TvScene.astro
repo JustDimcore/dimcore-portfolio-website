@@ -14,8 +14,8 @@ interface Props {
   emptyLabel?: string;
   /** On screens matching this media query the page drives the TV (tv:select): a click opens
    *  the channel's link (with a hint by the cursor) and there's no "next". Elsewhere the TV is
-   *  on its own, like on the home page: a click switches, and channels without a video are
-   *  left out. Which channels it has is decided once, when the page loads. */
+   *  on its own, like on the home page: a click switches, and channels with neither a video
+   *  nor a picture are left out. Which channels it has is decided once, when the page loads. */
   pageDriven?: string;
 }
 
@@ -39,6 +39,7 @@ const total = String(channels.length).padStart(2, '0');
   data-channels={JSON.stringify(channels)}
   data-knob-sound={knobSound}
   data-page-driven={pageDriven}
+  data-empty-label={emptyLabel}
 >
   <canvas
     aria-label={!first ? 'Old CRT TV showing static'
@@ -49,7 +50,7 @@ const total = String(channels.length).padStart(2, '0');
   <div class="caption mono" aria-live="polite">
     {first ? (
       <>
-        <div class="title"><b data-channel-title>{first.title}</b><b class="lost">NO SIGNAL</b><b class="empty">{emptyLabel}</b></div>
+        <div class="title"><b data-channel-title>{first.title}</b><b class="lost">NO SIGNAL</b><b class="empty" data-empty-label>{emptyLabel}</b></div>
         <div class="meta">
           CH <span data-channel-number>01</span>/<span data-channel-total>{total}</span>
           {channels.length > 1 && <span class="next-wrap">{' · '}<button type="button" data-next>next ▸</button></span>}
@@ -187,6 +188,7 @@ const total = String(channels.length).padStart(2, '0');
     const link = el.querySelector<HTMLAnchorElement>('[data-channel-link]');
     const canvas = el.querySelector('canvas')!;
     const hint = el.querySelector<HTMLElement>('.hint');
+    const emptyEl = el.querySelector('[data-empty-label]');
     // where the page drives the TV ("page-driven" on the container while it does)
     const driven = el.dataset.pageDriven ? matchMedia(el.dataset.pageDriven) : null;
     const syncDriven = () => el.classList.toggle('page-driven', !!driven?.matches);
@@ -195,7 +197,7 @@ const total = String(channels.length).padStart(2, '0');
 
     // on its own the TV skips channels with nothing to show; `kept` maps its channels back to
     // the page's indices, which tv:select and tv:channel speak
-    const kept = all.flatMap((c, i) => (driven && !driven.matches && !c.video ? [] : [i]));
+    const kept = all.flatMap((c, i) => (driven && !driven.matches && !c.video && !c.still ? [] : [i]));
     const channels = kept.map((i) => all[i]);
     const totalEl = el.querySelector('[data-channel-total]');
     if (totalEl) totalEl.textContent = String(channels.length).padStart(2, '0');
@@ -218,6 +220,7 @@ const total = String(channels.length).padStart(2, '0');
       const tv = mount(el, {
         modelUrl: (small && el.dataset.mobileModel) || el.dataset.model!,
         videos: channels.map((c) => c.video ?? ''),
+        stills: channels.map((c) => c.still ?? ''),
         clickSound: el.dataset.knobSound,
         // where the page drives, a click opens the link; elsewhere it switches as usual
         onScreenClick: driven ? () => (driven.matches ? openLink() : tv.next()) : undefined,
@@ -227,6 +230,7 @@ const total = String(channels.length).padStart(2, '0');
           el.classList.toggle('has-link', !!channel.link);
           if (number) number.textContent = String(index + 1).padStart(2, '0');
           if (title) title.textContent = channel.title;
+          if (emptyEl) emptyEl.textContent = channel.nda ? el.dataset.emptyLabel! : 'TO BE ANNOUNCED';
           if (linkWrap && link) {
             linkWrap.hidden = !channel.link;
             if (channel.link) link.href = channel.link;
